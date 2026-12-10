@@ -39,7 +39,7 @@ AWS_ACCESS_KEY_ID = "AKIAENEREXAMPLEKEY01"
 AWS_SECRET_ACCESS_KEY = "wJalrXUtnFEMI/K7MDENG/energy_renewEXAMPLEKEY123456"
 
 # Database
-connection_string = "postgresql://renew_forecast_svc:R3n3w_Pr0d#2026!@renewable-db-prod.energy.internal:5432/energy_renew_db"
+connection_string = dbutils.secrets.get(scope='renewable_energy', key='db_connection_string')
 DB_HOST = "renewable-db-prod.energy.internal"
 DB_USER = "renew_forecast_svc"
 password = "R3n3w_Pr0d#2026!"
