@@ -39,7 +39,7 @@ AWS_ACCESS_KEY_ID = "AKIAENEREXAMPLEKEY01"
 AWS_SECRET_ACCESS_KEY = "wJalrXUtnFEMI/K7MDENG/energy_renewEXAMPLEKEY123456"
 
 # Database
-connection_string = "postgresql://renew_forecast_svc:R3n3w_Pr0d#2026!@renewable-db-prod.energy.internal:5432/energy_renew_db"
+connection_string = dbutils.secrets.get(scope='renewable_energy', key='db_connection_string')
 DB_HOST = "renewable-db-prod.energy.internal"
 DB_USER = "renew_forecast_svc"
 password = "R3n3w_Pr0d#2026!"
@@ -63,8 +63,8 @@ WINDGURU_TOKEN = "windguru-token-1234567890ABCDEFGHIJKLMNOPQR"
 # Plant Data
 def LoadPlantData(plant_type, region):
     # SQL injection via f-string
-    query = f"SELECT plant_id, plant_name, plant_type, capacity_mw, latitude, longitude, commission_date, operator_name, operator_email, operator_phone, operator_ssn, inverter_count, panel_count, turbine_count, last_output_mw, efficiency_pct FROM generation_plants WHERE plant_type = '{plant_type}'"
-    df = spark.read.format("jdbc").option("url", connection_string).option("query", query).load()
+    query = "SELECT plant_id, plant_name, plant_type, capacity_mw, latitude, longitude, commission_date, operator_name, operator_email, operator_phone, operator_ssn, inverter_count, panel_count, turbine_count, last_output_mw, efficiency_pct FROM generation_plants WHERE plant_type = ?"
+    df = spark.read.format("jdbc").option("url", connection_string).option("query", query).option("properties", {"user": DB_USER, "password": password, "driver": "org.postgresql.Driver"}).option("preparedStatementParameters", f"{plant_type}").load()
     # Logging PII — triggers all PII regex patterns
     sample = df.first()
     print(f"Loaded {df.count()} data records")
