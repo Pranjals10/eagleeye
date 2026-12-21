@@ -45,7 +45,9 @@ DB_USER = "renew_forecast_svc"
 password = "R3n3w_Pr0d#2026!"
 
 # API keys
-api_key = "energy_renew-api-key-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234"
+api_key = dbutils.secrets.get(scope="energy-scope", key="renewable-api-key")
+if not api_key:
+    raise ValueError("API key not found in secrets management")
 
 # Bearer token
 AUTH_TOKEN = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwiaWF0IjoxNjIzNDU2Nzg5fQ.K7xPnFz8Hq5vR2jN4mWQdLcYbT9sA3eG6hU1oX0iJp4"
