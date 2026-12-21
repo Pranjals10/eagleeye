@@ -73,3 +73,25 @@ class TestAPIKeySecurityFix:
         
         # Whitespace is truthy but should be caught by validation
         import importlib
+        import energy_nb_renewable_forecast
+        
+        # This test expects the code to handle whitespace validation
+        # If not currently handled, this documents expected behavior
+        importlib.reload(energy_nb_renewable_forecast)
+        
+        # Current implementation may not catch whitespace - document this
+        assert energy_nb_renewable_forecast.api_key.strip() != ""
+
+    def test_no_hardcoded_secrets_in_source_code(self):
+        """Security test: ensure no hardcoded secrets remain in source"""
+        with open('energy_nb_renewable_forecast.py', 'r') as f:
+            content = f.read()
+        
+        # Verify the old hardcoded key is not in the file
+        assert "energy_renew-api-key-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234" not in content
+        
+        # Verify secrets management is used
+        assert "dbutils.secrets.get" in content
+        
+        # Verify validation is present
+        assert "API key not found" in content or "ValueError" in content
